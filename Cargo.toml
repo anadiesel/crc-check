@@ -1,0 +1,13 @@
+[package]
+name = "crc-check"
+version = "0.1.0"
+edition = "2021"
+authors = ["anadiesel"]
+license = "MIT"
+description = "Compute CRC32 and Adler-32 checksums for files."
+
+[dependencies]
+
+[[bin]]
+name = "crc"
+path = "src/main.rs"
