@@ -31,3 +31,27 @@ pub fn checksum(bytes: &[u8]) -> u32 {
     adler.update(bytes);
     adler.finish()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{checksum, Adler32};
+
+    #[test]
+    fn known_vector() {
+        assert_eq!(checksum(b"123456789"), 0x091e_01de);
+    }
+
+    #[test]
+    fn empty_input_is_one() {
+        assert_eq!(checksum(b""), 1);
+    }
+
+    #[test]
+    fn chunked_updates_match_one_shot() {
+        let mut chunked = Adler32::new();
+        chunked.update(b"nginx ");
+        chunked.update(b"access");
+        chunked.update(b".log");
+        assert_eq!(chunked.finish(), checksum(b"nginx access.log"));
+    }
+}

@@ -71,3 +71,71 @@ pub fn parse_args(args: Vec<String>) -> Result<Command, String> {
     let path = path.ok_or_else(|| "missing file path".to_string())?;
     Ok(Command::Run(Config { path, algo }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_args, Algorithm, Command};
+    use std::path::PathBuf;
+
+    #[test]
+    fn defaults_to_crc32() {
+        let command = parse_args(vec!["nginx.log".to_string()]).unwrap();
+        assert_eq!(
+            command,
+            Command::Run(super::Config {
+                path: PathBuf::from("nginx.log"),
+                algo: Algorithm::Crc32,
+            })
+        );
+    }
+
+    #[test]
+    fn parses_long_flag() {
+        let command = parse_args(vec![
+            "nginx.log".to_string(),
+            "--algo".to_string(),
+            "adler32".to_string(),
+        ])
+        .unwrap();
+        match command {
+            Command::Run(config) => assert_eq!(config.algo, Algorithm::Adler32),
+            Command::Help => panic!("expected a run command"),
+        }
+    }
+
+    #[test]
+    fn parses_equals_form() {
+        let command = parse_args(vec![
+            "--algo=both".to_string(),
+            "nginx.log".to_string(),
+        ])
+        .unwrap();
+        match command {
+            Command::Run(config) => assert_eq!(config.algo, Algorithm::Both),
+            Command::Help => panic!("expected a run command"),
+        }
+    }
+
+    #[test]
+    fn rejects_unknown_algorithm() {
+        let error = parse_args(vec![
+            "nginx.log".to_string(),
+            "--algo".to_string(),
+            "md5".to_string(),
+        ])
+        .unwrap_err();
+        assert!(error.contains("unknown algorithm"));
+    }
+
+    #[test]
+    fn rejects_extra_path() {
+        let error = parse_args(vec!["one.log".to_string(), "two.log".to_string()]).unwrap_err();
+        assert!(error.contains("exactly one file"));
+    }
+
+    #[test]
+    fn help_wins() {
+        let command = parse_args(vec!["--help".to_string()]).unwrap();
+        assert_eq!(command, Command::Help);
+    }
+}

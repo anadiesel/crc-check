@@ -33,3 +33,27 @@ pub fn checksum(bytes: &[u8]) -> u32 {
     crc.update(bytes);
     crc.finish()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{checksum, Crc32};
+
+    #[test]
+    fn known_vector() {
+        assert_eq!(checksum(b"123456789"), 0xcbf4_3926);
+    }
+
+    #[test]
+    fn empty_input_is_zero() {
+        assert_eq!(checksum(b""), 0);
+    }
+
+    #[test]
+    fn chunked_updates_match_one_shot() {
+        let mut chunked = Crc32::new();
+        chunked.update(b"nginx ");
+        chunked.update(b"access");
+        chunked.update(b".log");
+        assert_eq!(chunked.finish(), checksum(b"nginx access.log"));
+    }
+}
