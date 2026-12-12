@@ -49,6 +49,11 @@ mod tests {
     }
 
     #[test]
+    fn default_starts_like_new() {
+        assert_eq!(Crc32::default().finish(), Crc32::new().finish());
+    }
+
+    #[test]
     fn chunked_updates_match_one_shot() {
         let mut chunked = Crc32::new();
         chunked.update(b"nginx ");
